@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <title>STTwins Calc</title>
+    <link rel="stylesheet" href="./assets/style.css" />
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  </head>
+  <body>
+    <main class="container" id="app">
+      <header class="header">
+        <div class="title">
+          <h1>{{ title }}</h1>
+          <p class="subtitle">Telegram Web App • GitHub Pages</p>
+        </div>
+        <div class="chip" aria-live="polite">{{ envLabel }}</div>
+      </header>
+
+      <section class="card">
+        <div class="row">
+          <div class="hint">{{ modeHint }}</div>
+        </div>
+
+        <div class="tabs" role="tablist" aria-label="Режим расчёта">
+          <button
+            v-for="m in modes"
+            :key="m.id"
+            type="button"
+            class="tab"
+            :class="{ active: mode === m.id }"
+            role="tab"
+            :aria-selected="mode === m.id"
+            @click="setMode(m.id)"
+          >
+            {{ m.label }}
+          </button>
+        </div>
+
+        <form class="form" autocomplete="off" @submit.prevent="onSubmit">
+          <div class="fields">
+            <div class="field">
+              <div class="labelRow">
+                <label for="maxPoints">Максимальные баллы</label>
+                <span class="unit"></span>
+              </div>
+              <input
+                id="maxPoints"
+                type="number"
+                inputmode="decimal"
+                step="any"
+                v-model="inputs.maxPoints"
+                :class="{ invalid: !!errors.maxPoints }"
+              />
+              <div v-if="errors.maxPoints" class="error">{{ errors.maxPoints }}</div>
+            </div>
+
+            <div v-if="show.points" class="field">
+              <div class="labelRow">
+                <label for="points">Баллы</label>
+                <span class="unit"></span>
+              </div>
+              <input
+                id="points"
+                type="number"
+                inputmode="decimal"
+                step="any"
+                v-model="inputs.points"
+                :class="{ invalid: !!errors.points }"
+              />
+              <div v-if="errors.points" class="error">{{ errors.points }}</div>
+            </div>
+
+            <div v-if="show.trips" class="field">
+              <div class="labelRow">
+                <label for="trips">Поездки</label>
+                <span class="unit"></span>
+              </div>
+              <input
+                id="trips"
+                type="number"
+                inputmode="decimal"
+                step="any"
+                v-model="inputs.trips"
+                :class="{ invalid: !!errors.trips }"
+              />
+              <div v-if="errors.trips" class="error">{{ errors.trips }}</div>
+            </div>
+
+            <div v-if="show.fee" class="field">
+              <div class="labelRow">
+                <label for="fee">Гонорар</label>
+                <span class="unit"></span>
+              </div>
+              <input
+                id="fee"
+                type="number"
+                inputmode="decimal"
+                step="any"
+                v-model="inputs.fee"
+                :class="{ invalid: !!errors.fee }"
+              />
+              <div v-if="errors.fee" class="error">{{ errors.fee }}</div>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button type="submit" class="btn primary">Рассчитать</button>
+            <button type="button" class="btn" @click="reset">Сбросить</button>
+          </div>
+
+          <label class="toggle">
+            <input type="checkbox" v-model="options.requireIntegerTrips" />
+            Поездки должны быть целым числом
+          </label>
+        </form>
+      </section>
+
+      <section class="card">
+        <div class="resultHeader">
+          <h2>Результат</h2>
+          <button type="button" class="btn small" :disabled="!copyText" @click="copy">Скопировать</button>
+        </div>
+        <div class="resultBox">
+          <div class="resultValue">{{ resultTitle }}</div>
+          <div class="resultMeta">{{ resultMeta }}</div>
+
+          <details class="details" :open="detailsOpen">
+            <summary class="detailsSummary">Как посчитано</summary>
+            <div class="detailsBody">
+              <div class="kv">
+                <div class="k">Порог</div>
+                <div class="v">{{ thresholdText }}</div>
+              </div>
+              <div v-if="resultM !== null" class="kv">
+                <div class="k">Использованный M</div>
+                <div class="v">{{ resultM }}</div>
+              </div>
+              <div class="kv">
+                <div class="k">Формула</div>
+                <div class="v mono">{{ formulaText }}</div>
+              </div>
+              <div v-if="explainLines.length" class="explain">
+                <div v-for="(line, idx) in explainLines" :key="idx" class="explainLine">{{ line }}</div>
+              </div>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <button type="button" class="linkBtn" v-if="canClose" @click="close">Закрыть</button>
+        <span class="muted">© STTwins</span>
+      </footer>
+    </main>
+
+    <script type="module" src="./assets/app.js"></script>
+  </body>
+</html>
+
